@@ -3,17 +3,17 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 
-const { createTables } = require('./database/schema');
-const authRoutes = require('./src/routes/auth.routes');
-const parametrosRoutes = require('./src/routes/parametros.routes');
-const empleadosRoutes = require('./src/routes/empleados.routes');
-const asistenciaRoutes = require('./src/routes/asistencia.routes');
-const periodosRoutes = require('./src/routes/periodos.routes');
-const novedadesRoutes = require('./src/routes/novedades.routes');
-const nominaRoutes = require('./src/routes/nomina.routes');
-const liquidacionesRoutes = require('./src/routes/liquidaciones.routes');
-const reportesRoutes = require('./src/routes/reportes.routes');
-const festivosRoutes = require('./src/routes/festivos.routes');
+const { createTables } = require('../database/schema');
+const authRoutes = require('./routes/auth.routes');
+const parametrosRoutes = require('./routes/parametros.routes');
+const empleadosRoutes = require('./routes/empleados.routes');
+const asistenciaRoutes = require('./routes/asistencia.routes');
+const periodosRoutes = require('./routes/periodos.routes');
+const novedadesRoutes = require('./routes/novedades.routes');
+const nominaRoutes = require('./routes/nomina.routes');
+const liquidacionesRoutes = require('./routes/liquidaciones.routes');
+const reportesRoutes = require('./routes/reportes.routes');
+const festivosRoutes = require('./routes/festivos.routes');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -23,7 +23,7 @@ app.use(cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:3001' }));
 app.use(express.json());
 
 // Archivos estáticos
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
 // API Routes
 app.use('/api/auth', authRoutes);
@@ -45,7 +45,7 @@ app.get('/api/health', (req, res) => {
 // SPA fallback
 app.get('*', (req, res) => {
   if (!req.path.startsWith('/api')) {
-    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+    res.sendFile(path.join(__dirname, '..', 'public', 'index.html'));
   }
 });
 
