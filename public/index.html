@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nómina La Vecindad</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Login -->
+    <div id="login-view" class="view active">
+      <div class="login-container">
+        <h1>La Vecindad</h1>
+        <h2>Sistema de Nómina</h2>
+        <form id="login-form">
+          <input type="email" id="login-email" placeholder="Email" required>
+          <input type="password" id="login-password" placeholder="Contraseña" required>
+          <button type="submit">Iniciar Sesión</button>
+          <p id="login-error" class="error"></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-view" class="view">
+      <nav class="sidebar">
+        <div class="sidebar-header">
+          <h3>La Vecindad</h3>
+          <span id="user-name"></span>
+        </div>
+        <ul class="nav-menu">
+          <li><a href="#" data-section="dashboard">Dashboard</a></li>
+          <li><a href="#" data-section="empleados">Empleados</a></li>
+          <li><a href="#" data-section="asistencia">Asistencia</a></li>
+          <li><a href="#" data-section="periodos">Períodos</a></li>
+          <li><a href="#" data-section="novedades">Novedades</a></li>
+          <li><a href="#" data-section="nomina">Nómina</a></li>
+          <li><a href="#" data-section="liquidaciones">Liquidaciones</a></li>
+          <li><a href="#" data-section="configuracion">Configuración</a></li>
+        </ul>
+        <button id="logout-btn" class="logout-btn">Cerrar Sesión</button>
+      </nav>
+
+      <main class="content">
+        <section id="section-dashboard" class="section active">
+          <h2>Dashboard</h2>
+          <div class="dashboard-grid">
+            <div class="card">
+              <h3>Empleados Activos</h3>
+              <p id="stat-empleados">0</p>
+            </div>
+            <div class="card">
+              <h3>Períodos Abiertos</h3>
+              <p id="stat-periodos">0</p>
+            </div>
+            <div class="card">
+              <h3>Nómina del Mes</h3>
+              <p id="stat-nomina">$0</p>
+            </div>
+            <div class="card">
+              <h3>Novedades Pendientes</h3>
+              <p id="stat-novedades">0</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="section-empleados" class="section">
+          <h2>Gestión de Empleados</h2>
+          <div id="empleados-list"></div>
+        </section>
+
+        <section id="section-asistencia" class="section">
+          <h2>Control de Asistencia</h2>
+          <div id="asistencia-list"></div>
+        </section>
+
+        <section id="section-periodos" class="section">
+          <h2>Períodos de Pago</h2>
+          <div id="periodos-list"></div>
+        </section>
+
+        <section id="section-novedades" class="section">
+          <h2>Novedades</h2>
+          <div id="novedades-list"></div>
+        </section>
+
+        <section id="section-nomina" class="section">
+          <h2>Cálculo de Nómina</h2>
+          <div id="nomina-content"></div>
+        </section>
+
+        <section id="section-liquidaciones" class="section">
+          <h2>Liquidaciones</h2>
+          <div id="liquidaciones-content"></div>
+        </section>
+
+        <section id="section-configuracion" class="section">
+          <h2>Configuración Legal / Parámetros</h2>
+          <div id="configuracion-content"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
