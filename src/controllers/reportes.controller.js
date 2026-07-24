@@ -133,6 +133,10 @@ function exportarPDF(req, res) {
 
     // Resumen
     y += 20;
+    if (y > 650) {
+      doc.addPage();
+      y = 40;
+    }
     doc.fontSize(10).font('Helvetica-Bold');
     const totalDev = nomina.reduce((s, n) => s + n.total_devengado, 0);
     const totalDed = nomina.reduce((s, n) => s + n.total_deducciones, 0);

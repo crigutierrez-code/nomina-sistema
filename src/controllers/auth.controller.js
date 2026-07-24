@@ -41,6 +41,10 @@ async function register(req, res) {
       return res.status(400).json({ error: 'Nombre, email y contraseña son requeridos' });
     }
 
+    if (password.length < 8) {
+      return res.status(400).json({ error: 'La contraseña debe tener al menos 8 caracteres' });
+    }
+
     const existing = UserModel.findByEmail(email);
     if (existing) {
       return res.status(409).json({ error: 'El email ya está registrado' });

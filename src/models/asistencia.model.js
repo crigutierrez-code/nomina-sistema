@@ -134,14 +134,14 @@ const AsistenciaModel = {
 
   getHorasDominicalesFestivos(empleadoId, fechaInicio, fechaFin) {
     const registros = db.prepare(`
-      SELECT fecha FROM registros_asistencia
+      SELECT fecha, horas_trabajadas FROM registros_asistencia
       WHERE empleado_id = ? AND fecha >= ? AND fecha <= ?
     `).all(empleadoId, fechaInicio, fechaFin);
 
     let horasDomFest = 0;
     for (const reg of registros) {
       if (this.esFestivo(reg.fecha) || this.esDomingo(reg.fecha)) {
-        horasDomFest += 8;
+        horasDomFest += reg.horas_trabajadas || 8;
       }
     }
     return horasDomFest;

@@ -1,5 +1,34 @@
 const jwt = require('jsonwebtoken');
 
+// Rate limiting simple en memoria para login
+const loginAttempts = new Map();
+const MAX_ATTEMPTS = 10;
+const WINDOW_MS = 15 * 60 * 1000; // 15 minutos
+
+function rateLimiter(req, res, next) {
+  const ip = req.ip || req.connection.remoteAddress;
+  const now = Date.now();
+
+  if (!loginAttempts.has(ip)) {
+    loginAttempts.set(ip, { count: 1, firstAttempt: now });
+    return next();
+  }
+
+  const record = loginAttempts.get(ip);
+
+  if (now - record.firstAttempt > WINDOW_MS) {
+    loginAttempts.set(ip, { count: 1, firstAttempt: now });
+    return next();
+  }
+
+  if (record.count >= MAX_ATTEMPTS) {
+    return res.status(429).json({ error: 'Demasiados intentos. Intenta de nuevo en 15 minutos.' });
+  }
+
+  record.count++;
+  next();
+}
+
 function authenticateToken(req, res, next) {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
@@ -24,4 +53,4 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-module.exports = { authenticateToken, requireAdmin };
+module.exports = { authenticateToken, requireAdmin, rateLimiter };

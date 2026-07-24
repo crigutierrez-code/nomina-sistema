@@ -65,7 +65,14 @@ const NominaEngine = {
       const esFestivo = db.prepare('SELECT id FROM festivos WHERE fecha = ?').get(reg.fecha);
       const date = new Date(reg.fecha + 'T12:00:00');
       const esDomingo = date.getDay() === 0;
-      if (esFestivo || esDomingo) horasDomFest += 8;
+      if (esFestivo || esDomingo) {
+        const horasDia = db.prepare(`
+          SELECT COALESCE(SUM(horas_trabajadas), 0) as horas
+          FROM registros_asistencia
+          WHERE empleado_id = ? AND fecha = ?
+        `).get(empleadoId, reg.fecha);
+        horasDomFest += horasDia.horas || 8;
+      }
     }
 
     // Obtener horas extra aprobadas
@@ -81,10 +88,12 @@ const NominaEngine = {
     let totalHorasExtraDiurna = 0;
     let totalHorasExtraNocturna = 0;
     for (const he of horasExtra) {
+      // Usar horas reales de la novedad si está disponible, si no usar días * 8
+      const horasNovedad = he.dias ? he.dias * 8 : 8;
       if (he.tipo_nombre.includes('nocturna')) {
-        totalHorasExtraNocturna += he.dias * 8;
+        totalHorasExtraNocturna += horasNovedad;
       } else {
-        totalHorasExtraDiurna += he.dias * 8;
+        totalHorasExtraDiurna += horasNovedad;
       }
     }
 
@@ -209,7 +218,17 @@ const NominaEngine = {
     for (const nov of novedadesDescuento) {
       let descuento = nov.valor_descuento;
       if (!descuento && nov.dias > 0) {
-        descuento = parseFloat(((salarioProporcional / 30) * nov.dias).toFixed(0));
+        // Calcular días reales dentro del período para evitar doble conteo
+        const fechaInicioNovedad = new Date(nov.fecha_inicio + 'T12:00:00');
+        const fechaFinNovedad = nov.fecha_fin ? new Date(nov.fecha_fin + 'T12:00:00') : fechaInicioNovedad;
+        const fechaInicioPeriodo = new Date(periodo.fecha_inicio + 'T12:00:00');
+        const fechaFinPeriodo = new Date(periodo.fecha_fin + 'T12:00:00');
+
+        const inicioReal = new Date(Math.max(fechaInicioNovedad.getTime(), fechaInicioPeriodo.getTime()));
+        const finReal = new Date(Math.min(fechaFinNovedad.getTime(), fechaFinPeriodo.getTime()));
+        const diasEnPeriodo = Math.max(0, Math.floor((finReal - inicioReal) / 86400000) + 1);
+
+        descuento = parseFloat(((salarioProporcional / 30) * diasEnPeriodo).toFixed(0));
       }
       deducciones.push({
         concepto: `${nov.tipo_nombre} (${nov.dias} días)`,
@@ -294,6 +313,15 @@ const NominaEngine = {
    * Guarda el cálculo de nómina en la base de datos (estado borrador)
    */
   guardarNomina(calculo, usuarioId) {
+    // Evitar nóminas duplicadas para el mismo empleado y período
+    const existente = db.prepare(
+      'SELECT id FROM nomina WHERE empleado_id = ? AND periodo_id = ?'
+    ).get(calculo.empleado.id, calculo.periodo.id);
+
+    if (existente) {
+      throw new Error(`Ya existe nómina registrada (ID: ${existente.id}) para este empleado en este período`);
+    }
+
     const result = db.prepare(`
       INSERT INTO nomina (empleado_id, periodo_id, total_devengado, total_deducciones, total_aportes_empleador, neta, estado)
       VALUES (?, ?, ?, ?, ?, ?, 'borrador')

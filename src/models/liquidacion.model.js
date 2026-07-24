@@ -17,7 +17,7 @@ const LiquidacionModel = {
     const mesesTrabajados = diasTrabajados / 30;
     const aniosTrabajados = diasTrabajados / 365;
 
-    // Obtener parámetros de prestación vigentes para el tipo de contrato
+    // Obtener parámetros de prestación vigentes a la fecha de liquidación
     const prestaciones = db.prepare(`
       SELECT p.*, tp.nombre as tipo_nombre
       FROM parametros p
@@ -30,7 +30,8 @@ const LiquidacionModel = {
         AND tp.activo = 1
         AND p.fecha_inicio_vigencia <= ?
         AND (p.fecha_fin_vigencia IS NULL OR p.fecha_fin_vigencia >= ?)
-    `).all(empleado.tipo_contrato_id, fechaLiquidacion, empleado.fecha_ingreso);
+      ORDER BY p.fecha_inicio_vigencia DESC
+    `).all(empleado.tipo_contrato_id, fechaLiquidacion, fechaLiquidacion);
 
     const params = {};
     for (const p of prestaciones) {
@@ -47,9 +48,7 @@ const LiquidacionModel = {
       WHERE empleado_id = ? AND fecha >= ? AND fecha <= ?
     `).get(empleadoId, ultimoAnioInicio, fechaLiquidacion);
 
-    const promedioMensual = horasUltimoAnio.total > 0
-      ? salarioBase
-      : salarioBase;
+    const promedioMensual = salarioBase;
 
     // Calcular cesantías
     const cesantias = params['Cesantías']

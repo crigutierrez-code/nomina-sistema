@@ -92,8 +92,8 @@ function seed() {
     // [tipo_parametro_id, valor, fecha_inicio]
     [1,  1423500,     '2025-01-01'],  // Salario mínimo mensual 2025
     [2,  7000,        '2025-01-01'],  // Valor hora ordinaria (dato del negocio, editable)
-    [3,  '21:00',     '2025-01-01'],  // Inicio jornada nocturna (9 PM)
-    [4,  '06:00',     '2025-01-01'],  // Fin jornada nocturna (6 AM)
+    [3,  1260,        '2025-01-01'],  // Inicio jornada nocturna (21:00 = 21*60 minutos)
+    [4,  360,         '2025-01-01'],  // Fin jornada nocturna (06:00 = 6*60 minutos)
     [5,  6,           '2025-01-01'],  // Días laborados semana completa
     [6,  48,          '2025-01-01'],  // Horas semanales tiempo completo
     [7,  4,           '2025-01-01'],  // Salud empleado 4%

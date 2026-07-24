@@ -72,6 +72,19 @@ const ParametroModel = {
   },
 
   actualizarParametro({ tipo_parametro_id, valor, fecha_inicio_vigencia, motivo, usuario_id }) {
+    // Verificar si ya existe un parámetro activo que se solape con la nueva vigencia
+    const solapado = db.prepare(`
+      SELECT id, valor, fecha_inicio_vigencia FROM parametros
+      WHERE tipo_parametro_id = ? AND activo = 1
+        AND fecha_fin_vigencia IS NULL
+        AND fecha_inicio_vigencia >= ?
+      LIMIT 1
+    `).get(tipo_parametro_id, fecha_inicio_vigencia);
+
+    if (solapado) {
+      throw new Error(`Ya existe un parámetro vigente desde ${solapado.fecha_inicio_vigencia} (valor: ${solapado.valor}). Cierra primero ese período antes de crear uno nuevo.`);
+    }
+
     // Cerrar el vigente actual
     const vigente = db.prepare(`
       SELECT id FROM parametros

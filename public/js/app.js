@@ -116,11 +116,11 @@
       for (const e of empleados) {
         html += `
           <tr>
-            <td>${e.nombre}</td>
-            <td>${e.cedula}</td>
-            <td>${e.rol}</td>
-            <td>${e.tipo_contrato_nombre}</td>
-            <td>${e.fecha_ingreso}</td>
+            <td>${escapeHtml(e.nombre)}</td>
+            <td>${escapeHtml(e.cedula)}</td>
+            <td>${escapeHtml(e.rol)}</td>
+            <td>${escapeHtml(e.tipo_contrato_nombre)}</td>
+            <td>${escapeHtml(e.fecha_ingreso)}</td>
             <td><span class="badge badge-success">Activo</span></td>
             <td>
               <button class="btn btn-secondary" onclick="editarEmpleado(${e.id})">Editar</button>
@@ -308,13 +308,13 @@
       for (const r of registros) {
         html += `
           <tr>
-            <td>${r.empleado_nombre}</td>
-            <td>${r.fecha}</td>
-            <td>${r.hora_entrada}</td>
-            <td>${r.hora_salida || '-'}</td>
+            <td>${escapeHtml(r.empleado_nombre)}</td>
+            <td>${escapeHtml(r.fecha)}</td>
+            <td>${escapeHtml(r.hora_entrada)}</td>
+            <td>${escapeHtml(r.hora_salida) || '-'}</td>
             <td>${r.horas_trabajadas}h</td>
             <td>${r.horas_nocturnas}h</td>
-            <td><span class="badge ${r.origen_registro === 'manual' ? 'badge-warning' : 'badge-success'}">${r.origen_registro}</span></td>
+            <td><span class="badge ${r.origen_registro === 'manual' ? 'badge-warning' : 'badge-success'}">${escapeHtml(r.origen_registro)}</span></td>
           </tr>
         `;
       }
@@ -480,7 +480,7 @@
   window.calcularNominaPeriodo = async function(periodoId) {
     if (!confirm('¿Calcular nómina para todos los empleados activos?')) return;
     try {
-      const resultados = await api.request('POST', `/nomina/periodo/${periodoId}/calcuar-todo`);
+      const resultados = await api.request('POST', `/nomina/periodo/${periodoId}/calcular-todo`);
       alert(`Nómina calculada para ${resultados.length} empleados.`);
       loadPeriodos();
     } catch (err) {
@@ -512,12 +512,12 @@
         const badgeClass = n.estado === 'aprobada' ? 'badge-success' : n.estado === 'rechazada' ? 'badge-danger' : 'badge-warning';
         html += `
           <tr>
-            <td>${n.empleado_nombre}</td>
-            <td>${n.tipo_novedad_nombre}</td>
-            <td>${n.fecha_inicio}</td>
-            <td>${n.fecha_fin || '-'}</td>
+            <td>${escapeHtml(n.empleado_nombre)}</td>
+            <td>${escapeHtml(n.tipo_novedad_nombre)}</td>
+            <td>${escapeHtml(n.fecha_inicio)}</td>
+            <td>${escapeHtml(n.fecha_fin) || '-'}</td>
             <td>${n.dias}</td>
-            <td><span class="badge ${badgeClass}">${n.estado}</span></td>
+            <td><span class="badge ${badgeClass}">${escapeHtml(n.estado)}</span></td>
             <td>
               ${n.estado === 'pendiente' ? `
                 <button class="btn btn-success" onclick="aprobarNovedad(${n.id})">Aprobar</button>
@@ -676,7 +676,7 @@
   function mostrarResultado(calculo) {
     const div = document.getElementById('calc-resultado');
     div.innerHTML = `
-      <p><strong>${calculo.empleado.nombre}</strong> (${calculo.empleado.tipo_contrato})</p>
+      <p><strong>${escapeHtml(calculo.empleado.nombre)}</strong> (${escapeHtml(calculo.empleado.tipo_contrato)})</p>
       <p><strong>Horas trabajadas:</strong> ${calculo.asistencia.total_horas}h</p>
       <hr style="margin:10px 0">
       <p><strong>Devengados:</strong> $${calculo.total_devengado.toLocaleString()}</p>
@@ -796,12 +796,12 @@
         for (const p of params) {
           html += `
             <tr>
-              <td>${p.tipo_nombre}</td>
-              <td><strong>${p.tipo_valor === 'porcentaje' ? p.valor + '%' : p.tipo_valor === 'hora' ? p.valor : '$' + p.valor.toLocaleString()}</strong></td>
-              <td>${p.tipo_valor}</td>
+              <td>${escapeHtml(p.tipo_nombre)}</td>
+              <td><strong>${p.tipo_valor === 'porcentaje' ? p.valor + '%' : p.tipo_valor === 'hora' ? escapeHtml(String(p.valor)) : '$' + p.valor.toLocaleString()}</strong></td>
+              <td>${escapeHtml(p.tipo_valor)}</td>
               <td>${p.fecha_inicio_vigencia}</td>
               <td>
-                <button class="btn btn-secondary" onclick="editarParametro(${p.tipo_parametro_id}, '${p.tipo_nombre}', ${p.valor}, '${p.tipo_valor}')">Editar</button>
+                <button class="btn btn-secondary" onclick="editarParametro(${p.tipo_parametro_id}, '${escapeHtml(p.tipo_nombre).replace(/'/g, "\\'")}', ${p.valor}, '${escapeHtml(p.tipo_valor)}')">Editar</button>
               </td>
             </tr>
           `;
